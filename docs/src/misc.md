@@ -67,6 +67,7 @@ StudentTLikelihood
 ```@docs
 SpecialDistributions.AbstractNTDist
 SpecialDistributions.NTDist
+SpecialDistributions.For
 SpecialDistributions.ntrand
 SpecialDistributions.ntmean
 SpecialDistributions.tvrand
