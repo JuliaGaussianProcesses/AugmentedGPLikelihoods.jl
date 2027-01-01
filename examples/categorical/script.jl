@@ -9,7 +9,8 @@ using Distributions
 using LinearAlgebra
 using SplitApplyCombine
 # Plotting libraries
-using Plots
+using CairoMakie
+CairoMakie.activate!(; type="svg")
 
 # We create some random data (sorted for plotting reasons)
 N = 100
@@ -49,12 +50,20 @@ Ys = map(liks) do lik
     return Y
 end;
 # We plot the sampled data
-plts = map(["Bijective Logistic-softmax", "Logistic-softmax"]) do title
-    plt = plot(; title)
-    scatter!(plt, x, y; group=y, label=[1 2 3 4], msw=0.0)
-    plot!(plt, x, vcat(fs, [zeros(N)]); color=[1 2 3 4], label="", lw=3.0)
+colors = Makie.wong_colors()
+function plot_data!(ax)
+    for (k, f) in enumerate(vcat(fs, [zeros(N)]))
+        in_class = y .== k
+        scatter!(ax, x[in_class], y[in_class]; color=colors[k], label="$k")
+        lines!(ax, x, f; color=colors[k], linewidth=3)
+    end
 end
-plot(plts[1]; title="")
+
+fig_data = Figure()
+ax_data = Axis(fig_data[1, 1]; xlabel="x")
+plot_data!(ax_data)
+Legend(fig_data[1, 2], ax_data, "Class")
+fig_data
 # ## CAVI Updates
 # We write our CAVI algorithmm
 function u_posterior(fz, m, S)
@@ -67,10 +76,9 @@ function cavi!(fz::AbstractGPs.FiniteGP, lik, x, Y, ms, Ss, qΩ; niter=10)
         posts_u = u_posterior.(Ref(fz), ms, Ss)
         posts_fs = marginals.([p_u(x) for p_u in posts_u])
         aux_posterior!(qΩ, lik, Y, SplitApplyCombine.invert(posts_fs))
-        Ss .=
-            inv.(
-                Symmetric.(Ref(inv(K)) .+ Diagonal.(expected_auglik_precision(lik, qΩ, Y)))
-            )
+        Ss .= inv.(
+            Symmetric.(Ref(inv(K)) .+ Diagonal.(expected_auglik_precision(lik, qΩ, Y)))
+        )
         ms .= Ss .* (expected_auglik_potential(lik, qΩ, Y) .- Ref(K \ mean(fz)))
     end
     return ms, Ss
@@ -86,51 +94,52 @@ ms_Ss = map(liks, Ys) do lik, Y
 end
 # And visualize the obtained variational posterior
 x_te = -10:0.01:10
+titles = ["Bijective Logistic-softmax", "Logistic-softmax"]
+fig = Figure(; size=(1000, 450))
+axs = [Axis(fig[1, i]; title=titles[i], xlabel="x") for i in 1:2]
 for i in 1:2
+    plot_data!(axs[i])
     for j in 1:nlatent(liks[i])
-        plot!(
-            plts[i],
-            x_te,
-            u_posterior(fz, ms_Ss[i].m[j], ms_Ss[i].S[j]);
-            color=j,
-            alpha=0.3,
-            lw=3.0,
-            label="",
-        )
+        μ, σ² = mean_and_var(u_posterior(fz, ms_Ss[i].m[j], ms_Ss[i].S[j])(x_te))
+        σ = sqrt.(σ²)
+        band!(axs[i], x_te, μ .- σ, μ .+ σ; color=(colors[j], 0.3))
+        lines!(axs[i], x_te, μ; color=(colors[j], 0.5), linewidth=3)
     end
 end
-plot(plts...)
+Legend(fig[1, 3], axs[1], "Class")
+fig
 
-p_plts = [plot() for _ in 1:2]
+# We also compare the predicted class probabilities (dashed) to the true ones (solid)
+p_fig = Figure(; size=(1000, 450))
+p_axs = [Axis(p_fig[1, i]; title=titles[i], xlabel="x", ylabel="p(y=k|f)") for i in 1:2]
 for i in 1:2
-    scatter!(p_plts[i], x, y / Nclass; group=y, label=[1 2 3 4], msw=0.0)
+    for k in 1:Nclass
+        in_class = y .== k
+        scatter!(p_axs[i], x[in_class], y[in_class] / Nclass; color=colors[k], label="$k")
+    end
 
-    ## vline!(p_plts[i], x, group=fs_ys[i].y, lw=20/length(x) * 20.0, alpha=0.2, ylims=(0,1),title="p(y=k|f)", label="")
-    lik_pred =
-        liks[i].(
-            invert(
-                mean.([
-                    u_post(x_te) for u_post in u_posterior.(Ref(fz), ms_Ss[i].m, ms_Ss[i].S)
-                ]),
-            ),
-        )
+    lik_pred = liks[i].(
+        invert(
+            mean.([
+                u_post(x_te) for u_post in u_posterior.(Ref(fz), ms_Ss[i].m, ms_Ss[i].S)
+            ]),
+        ),
+    )
     ps = getproperty.(lik_pred, :p)
-    lik_pred_x =
-        liks[i].(
-            invert(
-                mean.([
-                    u_post(x) for u_post in u_posterior.(Ref(fz), ms_Ss[i].m, ms_Ss[i].S)
-                ]),
-            ),
-        )
+    lik_pred_x = liks[i].(
+        invert(
+            mean.([u_post(x) for u_post in u_posterior.(Ref(fz), ms_Ss[i].m, ms_Ss[i].S)])
+        ),
+    )
     ps_x = getproperty.(lik_pred_x, :p)
     ps_true = getproperty.(lik_true.v, :p)
     for k in 1:Nclass
-        plot!(p_plts[i], x, invert(ps_true)[k]; color=k, lw=2.0, label="")
-        plot!(p_plts[i], x_te, invert(ps)[k]; color=k, lw=2.0, label="", ls=:dash)
+        lines!(p_axs[i], x, invert(ps_true)[k]; color=colors[k], linewidth=2)
+        lines!(p_axs[i], x_te, invert(ps)[k]; color=colors[k], linewidth=2, linestyle=:dash)
     end
 end
-plot(p_plts...)
+Legend(p_fig[1, 3], p_axs[1], "Class")
+p_fig
 # ## ELBO
 # How can one compute the Augmented ELBO?
 # Again AugmentedGPLikelihoods provides helper functions
@@ -166,7 +175,7 @@ function gibbs_sample(fz, lik, Y, fs, Ω; nsamples=200)
     end
 end;
 # We initialize our random variables
-samples = map(liks, Ys, plts) do lik, Y, plt
+samples = map(liks, Ys) do lik, Y
     fs_init = nestedview(randn(N, nlatent(lik)))
     Ω = init_aux_variables(lik, N)
     ## Run the sampling for default number of iterations (200)
@@ -178,8 +187,8 @@ end;
 for i in 1:2
     for fs in samples[i]
         for j in 1:nlatent(liks[i])
-            plot!(plts[i], x, fs[j]; color=j, alpha=0.07, label="")
+            lines!(axs[i], x, fs[j]; color=(colors[j], 0.07))
         end
     end
 end
-plot(plts...)
+fig
