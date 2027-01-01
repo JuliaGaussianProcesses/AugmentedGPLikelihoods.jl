@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Regression with Laplace noise · AugmentedGPLikelihoods.jl</title><meta name="title" content="Regression with Laplace noise · AugmentedGPLikelihoods.jl"/><meta property="og:title" content="Regression with Laplace noise · AugmentedGPLikelihoods.jl"/><meta property="twitter:title" content="Regression with Laplace noise · AugmentedGPLikelihoods.jl"/><meta name="description" content="Documentation for AugmentedGPLikelihoods.jl."/><meta property="og:description" content="Documentation for AugmentedGPLikelihoods.jl."/><meta property="twitter:description" content="Documentation for AugmentedGPLikelihoods.jl."/><meta property="og:url" content="https://JuliaGaussianProcesses.github.io/AugmentedGPLikelihoods.jl/examples/laplace/"/><meta property="twitter:url" content="https://JuliaGaussianProcesses.github.io/AugmentedGPLikelihoods.jl/examples/laplace/"/><link rel="canonical" href="https://JuliaGaussianProcesses.github.io/AugmentedGPLikelihoods.jl/examples/laplace/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script><link href="../../assets/documentercitations/citations-hover.css" rel="stylesheet" type="text/css"/><link href="../../assets/documentercitations/citations.css" rel="stylesheet" type="text/css"/><script src="../../assets/documentercitations/citations-data.js"></script><script src="../../assets/documentercitations/citations-hover.js"></script><script src="../../assets/documentercitations/citations-backlinks.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">AugmentedGPLikelihoods.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Likelihoods</span><ul><li><a class="tocitem" href="../../likelihoods/bernoulli/">Bernoulli Likelihood (Logistic Link)</a></li><li><a class="tocitem" href="../../likelihoods/categorical/">Categorical Likelihood (LogisticSoftmax Link)</a></li><li><a class="tocitem" href="../../likelihoods/heteroscedasticgaussian/">Heteroscedastic Gaussian (Inverse Scaled Logistic Link)</a></li><li><a class="tocitem" href="../../likelihoods/laplace/">Laplace Likelihood</a></li><li><a class="tocitem" href="../../likelihoods/negativebinomial/">Negative Binomial Likelihood (Logistic Link)</a></li><li><a class="tocitem" href="../../likelihoods/poisson/">Poisson Likelihood (Scaled Logistic Link)</a></li><li><a class="tocitem" href="../../likelihoods/studentt/">Student-T Likelihood</a></li></ul></li><li><span class="tocitem">Examples</span><ul><li><a class="tocitem" href="../bernoulli/">Binary Classification</a></li><li><a class="tocitem" href="../categorical/">Multi-Class Classification</a></li><li><a class="tocitem" href="../heteroscedasticgaussian/">Heteroscedastic Gaussian Regression</a></li><li class="is-active"><a class="tocitem" href>Regression with Laplace noise</a><ul class="internal"><li><a class="tocitem" href="#CAVI-Updates"><span>CAVI Updates</span></a></li><li><a class="tocitem" href="#ELBO"><span>ELBO</span></a></li><li><a class="tocitem" href="#Gibbs-Sampling"><span>Gibbs Sampling</span></a></li></ul></li><li><a class="tocitem" href="../negativebinomial/">Event counting with Negative Binomial</a></li><li><a class="tocitem" href="../poisson/">Poisson regression</a></li><li><a class="tocitem" href="../studentt/">Regression with Student-t noise</a></li></ul></li><li><a class="tocitem" href="../../misc/">Misc</a></li><li><a class="tocitem" href="../../references/">References</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Examples</a></li><li class="is-active"><a href>Regression with Laplace noise</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Regression with Laplace noise</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/JuliaGaussianProcesses/AugmentedGPLikelihoods.jl/blob/main/examples/laplace/script.jl" title="View source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Regression-with-Laplace-noise"><a class="docs-heading-anchor" href="#Regression-with-Laplace-noise">Regression with Laplace noise</a><a id="Regression-with-Laplace-noise-1"></a><a class="docs-heading-anchor-permalink" href="#Regression-with-Laplace-noise" title="Permalink"></a></h1><p><a href="https://nbviewer.jupyter.org/github/JuliaGaussianProcesses/AugmentedGPLikelihoods.jl/blob/gh-pages/previews/PR141/examples/laplace/notebook.ipynb"><img src="https://img.shields.io/badge/show-nbviewer-579ACA.svg" alt/></a></p><p><em>You are seeing the HTML output generated by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a> from the <a href="https://github.com/JuliaGaussianProcesses/AugmentedGPLikelihoods.jl/blob/main/examples/laplace/script.jl">Julia source file</a>. The corresponding notebook can be viewed in <a href="https://nbviewer.jupyter.org/github/JuliaGaussianProcesses/AugmentedGPLikelihoods.jl/blob/gh-pages/previews/PR141/examples/laplace/notebook.ipynb">nbviewer</a>.</em></p><hr/><p>We load all the necessary packages</p><pre><code class="language-julia hljs">using AbstractGPs
+using ApproximateGPs
+using AugmentedGPLikelihoods
+using Distributions
+using LinearAlgebra</code></pre><p>Plotting libraries</p><pre><code class="language-julia hljs">using CairoMakie
+CairoMakie.activate!(; type=&quot;svg&quot;)</code></pre><p>We create some random data (sorted for plotting reasons)</p><pre><code class="language-julia hljs">N = 100
+x = range(-10, 10; length=N)
+kernel = with_lengthscale(SqExponentialKernel(), 2.0)
+gp = GP(kernel)
+β = 3.0
+lik = LaplaceLikelihood(β)
+lf = LatentGP(gp, lik, 1e-6)
+f, y = rand(lf(x));</code></pre><p>We plot the sampled data</p><pre><code class="language-julia hljs">fig = Figure(; size=(800, 450))
+ax = Axis(fig[1, 1]; xlabel=&quot;x&quot;)
+scatter!(ax, x, y; label=&quot;Data&quot;)
+lines!(ax, x, f; color=:red, label=&quot;Latent GP&quot;)
+leg = Legend(fig[1, 2], ax; merge=true)
+fig</code></pre><p><img src="index-10.svg" alt/></p><h2 id="CAVI-Updates"><a class="docs-heading-anchor" href="#CAVI-Updates">CAVI Updates</a><a id="CAVI-Updates-1"></a><a class="docs-heading-anchor-permalink" href="#CAVI-Updates" title="Permalink"></a></h2><p>We write our CAVI algorithmm</p><pre><code class="language-julia hljs">function u_posterior(fz, m, S)
+    return posterior(SparseVariationalApproximation(Centered(), fz, MvNormal(m, S)))
+end
+
+function cavi!(fz::AbstractGPs.FiniteGP, x, y, m, S, qΩ; niter=10)
+    K = ApproximateGPs._chol_cov(fz)
+    for _ in 1:niter
+        post_u = u_posterior(fz, m, S)
+        post_fs = marginals(post_u(x))
+        aux_posterior!(qΩ, lik, y, post_fs)
+        S .= inv(Symmetric(inv(K) + Diagonal(only(expected_auglik_precision(lik, qΩ, y)))))
+        m .= S * (only(expected_auglik_potential(lik, qΩ, y)) + K \ mean(fz))
+    end
+    return m, S
+end;</code></pre><p>Now we just initialize the variational parameters</p><pre><code class="language-julia hljs">m = zeros(N)
+S = Matrix{Float64}(I(N))
+qΩ = init_aux_posterior(lik, N)
+fz = gp(x, 1e-8);</code></pre><p>And visualize the current posterior, as its mean and a ribbon of one standard deviation</p><pre><code class="language-julia hljs">function plot_gp!(ax, x, gp; color, label)
+    μ, σ² = mean_and_var(gp(x))
+    σ = sqrt.(σ²)
+    band!(ax, x, μ .- σ, μ .+ σ; color=(color, 0.3), label)
+    return lines!(ax, x, μ; color, linewidth=2, label)
+end
+
+x_te = -10:0.01:10
+plot_gp!(ax, x_te, u_posterior(fz, m, S); color=:blue, label=&quot;Initial VI Posterior&quot;)
+delete!(leg)
+leg = Legend(fig[1, 2], ax; merge=true)
+fig</code></pre><p><img src="index-16.svg" alt/></p><p>We run CAVI for 3-4 iterations</p><pre><code class="language-julia hljs">cavi!(fz, x, y, m, S, qΩ; niter=4);</code></pre><p>And visualize the obtained variational posterior</p><pre><code class="language-julia hljs">plot_gp!(ax, x_te, u_posterior(fz, m, S); color=:darkgreen, label=&quot;Final VI Posterior&quot;)
+delete!(leg)
+leg = Legend(fig[1, 2], ax; merge=true)
+fig</code></pre><p><img src="index-20.svg" alt/></p><h2 id="ELBO"><a class="docs-heading-anchor" href="#ELBO">ELBO</a><a id="ELBO-1"></a><a class="docs-heading-anchor-permalink" href="#ELBO" title="Permalink"></a></h2><p>How can one compute the Augmented ELBO? Again AugmentedGPLikelihoods provides helper functions to not have to compute everything yourself</p><pre><code class="language-julia hljs">function aug_elbo(lik, u_post, x, y)
+    qf = marginals(u_post(x))
+    qΩ = aux_posterior(lik, y, qf)
+    return expected_logtilt(lik, qΩ, y, qf) - aux_kldivergence(lik, qΩ, y) -
+           kldivergence(u_post.approx.q, u_post.approx.fz) # approx.fz is the prior and approx.q is the posterior
+end
+
+aug_elbo(lik, u_posterior(fz, m, S), x, y)</code></pre><pre><code class="nohighlight hljs">-284.3912355426995</code></pre><h2 id="Gibbs-Sampling"><a class="docs-heading-anchor" href="#Gibbs-Sampling">Gibbs Sampling</a><a id="Gibbs-Sampling-1"></a><a class="docs-heading-anchor-permalink" href="#Gibbs-Sampling" title="Permalink"></a></h2><p>We create our Gibbs sampling algorithm (we could do something fancier with AbstractMCMC)</p><pre><code class="language-julia hljs">function gibbs_sample(fz, f, Ω; nsamples=200)
+    K = ApproximateGPs._chol_cov(fz)
+    Σ = zeros(length(f), length(f))
+    μ = zeros(length(f))
+    return map(1:nsamples) do _
+        aux_sample!(Ω, lik, y, f)
+        Σ .= inv(Symmetric(inv(K) + Diagonal(only(auglik_precision(lik, Ω, y)))))
+        μ .= Σ * (only(auglik_potential(lik, Ω, y)) + K \ mean(fz))
+        rand!(MvNormal(μ, Σ), f)
+        return copy(f)
+    end
+end;</code></pre><p>We initialize our random variables</p><pre><code class="language-julia hljs">f = randn(N)
+Ω = init_aux_variables(lik, N);</code></pre><p>Run the sampling for default number of iterations (200)</p><pre><code class="language-julia hljs">fs = gibbs_sample(fz, f, Ω);</code></pre><p>And visualize the samples overlapped to the variational posterior that we found earlier.</p><pre><code class="language-julia hljs">for f in fs
+    lines!(ax, x, f; color=(:black, 0.07))
+end
+fig</code></pre><p><img src="index-30.svg" alt/></p><hr />
+<h6>Package and system information</h6>
+<details>
+<summary>Package information (click to expand)</summary>
+<pre>
+Status &#96;~/work/AugmentedGPLikelihoods.jl/AugmentedGPLikelihoods.jl/examples/laplace/Project.toml&#96;
+  &#91;99985d1d&#93; AbstractGPs v0.5.26
+  &#91;298c2ebc&#93; ApproximateGPs v0.4.7
+  &#91;4689c64d&#93; AugmentedGPLikelihoods v0.4.19 &#96;/home/runner/work/AugmentedGPLikelihoods.jl/AugmentedGPLikelihoods.jl#31b2e83&#96;
+⌃ &#91;13f3f980&#93; CairoMakie v0.15.15
+⌃ &#91;31c24e10&#93; Distributions v0.25.134
+  &#91;98b081ad&#93; Literate v2.21.1
+Info Packages marked with ⌃ have new versions available and may be upgradable.
+</pre>
+To reproduce this notebook's package environment, you can
+<a href="./Manifest.toml">
+download the full Manifest.toml</a>.
+</details>
+<details>
+<summary>System information (click to expand)</summary>
+<pre>
+Julia Version 1.13.6
+Commit e9123f2d814 &#40;2026-12-28 16:20 UTC&#41;
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: Linux &#40;x86_64-linux-gnu&#41;
+  CPU: 4 × AMD EPYC 7763 64-Core Processor
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 &#40;ORCJIT, znver3&#41;
+  GC: Built with stock GC
+Threads: 1 default, 1 interactive, 1 GC &#40;on 4 virtual cores&#41;
+Environment:
+  JULIA_LOAD_PATH &#61; :/home/runner/.julia/packages/JuliaGPsDocs/7M86H/src
+  JULIA_PKG_SERVER_REGISTRY_PREFERENCE &#61; eager
+</pre>
+</details><hr/><p><em>This page was generated using <a href="https://github.com/fredrikekre/Literate.jl">Literate.jl</a>.</em></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../heteroscedasticgaussian/">« Heteroscedastic Gaussian Regression</a><a class="docs-footer-nextpage" href="../negativebinomial/">Event counting with Negative Binomial »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 23:26">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
