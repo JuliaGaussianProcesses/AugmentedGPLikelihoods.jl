@@ -15,7 +15,6 @@ jobs:
   test:
     name: Julia ${{ matrix.version }} - ${{ matrix.os }} - ${{ github.event_name }}
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.version == 'nightly' }}
     permissions:
       actions: write # lets julia-actions/cache delete old caches
       contents: read
@@ -36,8 +35,12 @@ jobs:
       - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
+        # On the step rather than the job, so that the PR check stays green.
+        continue-on-error: ${{ matrix.version == 'nightly' }}
       - uses: julia-actions/julia-processcoverage@v1
+        if: matrix.version != 'nightly'
       - uses: codecov/codecov-action@v7
+        if: matrix.version != 'nightly'
         with:
           files: lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
