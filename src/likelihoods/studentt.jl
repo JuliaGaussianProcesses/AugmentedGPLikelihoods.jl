@@ -33,12 +33,12 @@ end
 aux_field(::StudentTLikelihood, Ω) = getproperty(Ω, :ω)
 
 function init_aux_variables(rng::AbstractRNG, ::StudentTLikelihood, n::Int)
-    return TupleVector((; ω=rand(rng, Gamma(), n)))
+    return StructArray((; ω=rand(rng, Gamma(), n)))
 end
 
 function init_aux_posterior(T::DataType, lik::StudentTLikelihood, n::Int)
     α = _α(lik)
-    return For(TupleVector(; β=zeros(T, n))) do φ
+    return For(StructArray(; β=zeros(T, n))) do φ
         NTDist(Gamma(α, inv(φ.β))) # Distributions uses a different parametrization
     end
 end

@@ -11,16 +11,16 @@ _λ(lik::AugHeteroGaussian) = _λ(lik.invlink)
 nlatent(::HeteroscedasticGaussianLikelihood) = 2
 
 aux_field(::AugHeteroGaussian, Ω::NamedTuple) = values(Ω)
-aux_field(::AugHeteroGaussian, Ω::TupleVector) = zip(Ω.ω, Ω.n)
+aux_field(::AugHeteroGaussian, Ω::StructArray) = zip(Ω.ω, Ω.n)
 
 function init_aux_variables(rng::AbstractRNG, ::AugHeteroGaussian, ndata::Int)
-    return TupleVector((;
+    return StructArray((;
         ω=rand(rng, PolyaGamma(1, 0), ndata), n=rand(rng, Poisson(), ndata)
     ))
 end
 
 function init_aux_posterior(T::DataType, ::AugHeteroGaussian, n::Int)
-    return For(TupleVector(; c=zeros(T, n), λ=zeros(T, n), ψ=zeros(T, n))) do q
+    return For(StructArray(; c=zeros(T, n), λ=zeros(T, n), ψ=zeros(T, n))) do q
         PolyaGammaPoisson(1//2, q.c, q.λ)
     end
 end

@@ -27,12 +27,12 @@ end
 aux_field(::LaplaceLikelihood, Ω) = getproperty(Ω, :ω)
 
 function init_aux_variables(rng::AbstractRNG, ::LaplaceLikelihood, n::Int)
-    return TupleVector((; ω=rand(rng, InverseGamma(), n)))
+    return StructArray((; ω=rand(rng, InverseGamma(), n)))
 end
 
 function init_aux_posterior(T::DataType, lik::LaplaceLikelihood, n::Int)
     λ = laplace_λ(lik)
-    return For(TupleVector(; μ=zeros(T, n))) do φ
+    return For(StructArray(; μ=zeros(T, n))) do φ
         NTDist(InverseGaussian(φ.μ, λ))
     end
 end
@@ -68,7 +68,7 @@ function expected_auglik_precision(::LaplaceLikelihood, qΩ, ::AbstractVector)
 end
 
 function logtilt(
-    lik::LaplaceLikelihood, Ω::TupleVector, y::AbstractVector, f::AbstractVector{<:Real}
+    lik::LaplaceLikelihood, Ω::StructArray, y::AbstractVector, f::AbstractVector{<:Real}
 )
     return length(y) * (loggamma(1//2) - log(sqrtπ) - log(2 * lik.β)) +
            mapreduce(+, aux_field(lik, Ω), y, f) do ωᵢ, yᵢ, fᵢ

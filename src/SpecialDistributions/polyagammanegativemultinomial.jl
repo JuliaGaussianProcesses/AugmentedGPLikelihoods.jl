@@ -45,7 +45,7 @@ function tvmean(ds::AbstractVector{<:PolyaGammaNegativeMultinomial})
             mean.(PolyaGamma.(d.y + n, d.c))
         end,
     )
-    return TupleVector(; ω, n)
+    return StructArray(; ω, n)
 end
 
 function ntmean(d::PolyaGammaNegativeMultinomial)
