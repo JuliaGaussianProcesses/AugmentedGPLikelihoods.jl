@@ -1,3 +1,4 @@
+using Aqua
 using AugmentedGPLikelihoods
 using AugmentedGPLikelihoods.SpecialDistributions
 using AugmentedGPLikelihoods.TestUtils: TestUtils, test_auglik
@@ -13,6 +14,8 @@ using Test
 using TupleVectors
 
 @testset "AugmentedGPLikelihoods.jl" begin
+    include("aqua.jl")
+
     @info "Testing likelihoods"
     @testset "Likelihoods" begin
         include("likelihoods/bernoulli.jl")
