@@ -7,7 +7,8 @@ using AugmentedGPLikelihoods
 using Distributions
 using LinearAlgebra
 # Plotting libraries
-using Plots
+using CairoMakie
+CairoMakie.activate!(; type="svg")
 
 # We create some random data (sorted for plotting reasons)
 N = 100
@@ -19,8 +20,12 @@ lik = PoissonLikelihood(ScaledLogistic(λ))
 lf = LatentGP(gp, lik, 1e-6)
 f, y = rand(lf(x));
 # We plot the sampled data
-plt = scatter(x, y; label="Data")
-plot!(plt, x, f; color=:red, label="Latent GP")
+fig = Figure(; size=(800, 450))
+ax = Axis(fig[1, 1]; xlabel="x")
+scatter!(ax, x, y; label="Data")
+lines!(ax, x, f; color=:red, label="Latent GP")
+leg = Legend(fig[1, 2], ax; merge=true)
+fig
 # ## CAVI Updates
 # We write our CAVI algorithmm
 function u_posterior(fz, m, S)
@@ -43,22 +48,26 @@ m = zeros(N)
 S = Matrix{Float64}(I(N))
 qΩ = init_aux_posterior(lik, N)
 fz = gp(x, 1e-8);
-# And visualize the current posterior
+# And visualize the current posterior, as its mean and a ribbon of one standard deviation
+function plot_gp!(ax, x, gp; color, label)
+    μ, σ² = mean_and_var(gp(x))
+    σ = sqrt.(σ²)
+    band!(ax, x, μ .- σ, μ .+ σ; color=(color, 0.3), label)
+    return lines!(ax, x, μ; color, linewidth=2, label)
+end
+
 x_te = -10:0.01:10
-plot!(
-    plt, x_te, u_posterior(fz, m, S); color=:blue, alpha=0.3, label="Initial VI Posterior"
-)
+plot_gp!(ax, x_te, u_posterior(fz, m, S); color=:blue, label="Initial VI Posterior")
+delete!(leg)
+leg = Legend(fig[1, 2], ax; merge=true)
+fig
 # We run CAVI for 3-4 iterations
 cavi!(fz, x, y, m, S, qΩ; niter=4);
 # And visualize the obtained variational posterior
-plot!(
-    plt,
-    x_te,
-    u_posterior(fz, m, S);
-    color=:darkgreen,
-    alpha=0.3,
-    label="Final VI Posterior",
-)
+plot_gp!(ax, x_te, u_posterior(fz, m, S); color=:darkgreen, label="Final VI Posterior")
+delete!(leg)
+leg = Legend(fig[1, 2], ax; merge=true)
+fig
 # ## ELBO
 # How can one compute the Augmented ELBO?
 # Again AugmentedGPLikelihoods provides helper functions
@@ -94,6 +103,6 @@ fs = gibbs_sample(fz, f, Ω);
 # And visualize the samples overlapped to the variational posterior
 # that we found earlier.
 for f in fs
-    plot!(plt, x, f; color=:black, alpha=0.07, label="")
+    lines!(ax, x, f; color=(:black, 0.07))
 end
-plt
+fig

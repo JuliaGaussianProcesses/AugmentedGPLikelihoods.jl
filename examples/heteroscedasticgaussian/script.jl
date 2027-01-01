@@ -9,7 +9,8 @@ using Distributions
 using LinearAlgebra
 using SplitApplyCombine
 # Plotting libraries
-using Plots
+using CairoMakie
+CairoMakie.activate!(; type="svg")
 
 # We create some random data (sorted for plotting reasons)
 N = 100
@@ -27,10 +28,27 @@ g = rand(gp_g(x, 1e-6))
 py = lik(invert([f, g]))  # invert turns [f, g] into [[f_1, g_1], ...]
 y = rand(py);
 # We plot the sampled data
-plt = plot(x, mean(py); ribbon=sqrt.(var(py)), label="y|f,g", lw=2.0)
-scatter!(plt, x, y; msw=0.0, label="y")
-plt2 = plot(x, [f, g]; label=["f" "g"], lw=2.0)
-plot(plt, plt2)
+function plot_ribbon!(ax, x, μ, σ; color, label, linestyle=:solid)
+    band!(ax, x, μ .- σ, μ .+ σ; color=(color, 0.3), label)
+    return lines!(ax, x, μ; color, linewidth=2, linestyle, label)
+end
+
+colors = Makie.wong_colors()
+fig = Figure(; size=(1000, 500))
+ax_y = Axis(fig[1, 1]; xlabel="x")
+ax_fg = Axis(fig[1, 2]; xlabel="x")
+plot_ribbon!(ax_y, x, mean(py), sqrt.(var(py)); color=colors[1], label="y|f,g")
+scatter!(ax_y, x, y; color=colors[2], label="y")
+lines!(ax_fg, x, f; color=colors[1], linewidth=2, label="f")
+lines!(ax_fg, x, g; color=colors[2], linewidth=2, label="g")
+function add_legends!()
+    return [
+        Legend(fig[2, i], ax; merge=true, orientation=:horizontal) for
+        (i, ax) in enumerate([ax_y, ax_fg])
+    ]
+end
+legs = add_legends!()
+fig
 # ## CAVI Updates
 # We write our CAVI algorithmm
 function u_posterior(fz, m, S)
@@ -74,10 +92,14 @@ new_lik = cavi!(fzs, x, y, ms, Ss, qΩ, lik; niter=20);
 # And visualize the obtained variational posterior
 f_te = u_posterior(fzs[1], ms[1], Ss[1])(x_te)
 g_te = u_posterior(fzs[2], ms[2], Ss[2])(x_te)
-plot!(plt, x_te, mean(f_te); ribbon=sqrt.(new_lik.invlink.(mean(g_te))), label="y|q(f,g)")
-plot!(plt2, f_te; color=1, linestye=:dash, alpha=0.5, label="q(f)")
-plot!(plt2, g_te; color=2, linestyle=:dash, alpha=0.5, label="q(g)")
-plot(plt, plt2)
+σ_te = sqrt.(new_lik.invlink.(mean(g_te)))
+plot_ribbon!(ax_y, x_te, mean(f_te), σ_te; color=colors[3], label="y|q(f,g)")
+for (q, color, label) in zip([f_te, g_te], colors, ["q(f)", "q(g)"])
+    plot_ribbon!(ax_fg, x_te, mean(q), sqrt.(var(q)); color, label, linestyle=:dash)
+end
+foreach(delete!, legs)
+legs = add_legends!()
+fig
 
 ##
 # ## ELBO
@@ -100,12 +122,9 @@ function gibbs_sample(fzs, fs, Ω; nsamples=200)
     μ = [zeros(N) for _ in 1:nlatent(lik)]
     return map(1:nsamples) do _
         aux_sample!(Ω, lik, y, invert(fs))
-        Σ .=
-            inv.(
-                Symmetric.(
-                    Ref(inv(K)) .+ Diagonal.(auglik_precision(lik, Ω, y, invert(fs)))
-                )
-            )
+        Σ .= inv.(
+            Symmetric.(Ref(inv(K)) .+ Diagonal.(auglik_precision(lik, Ω, y, invert(fs))))
+        )
         μ .= Σ .* (auglik_potential(lik, Ω, y, invert(fs)) .+ Ref(K) .\ mean.(fzs))
         rand!.(MvNormal.(μ, Σ), fs) # this corresponds to f -> g
         return copy(fs)
@@ -120,11 +139,9 @@ fs_samples = gibbs_sample(fzs, fs_init, Ω);
 # that we found earlier.
 
 for fs in fs_samples
-    plot!(plt, x, fs[1]; color=3, alpha=0.07, label="")
+    lines!(ax_y, x, fs[1]; color=(colors[3], 0.07))
     for i in 1:nlatent(lik)
-        plot!(plt2, x, fs[i]; color=i, alpha=0.07, label="")
+        lines!(ax_fg, x, fs[i]; color=(colors[i], 0.07))
     end
 end
-plt2
-
-plot(plt, plt2)
+fig
