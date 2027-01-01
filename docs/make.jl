@@ -15,7 +15,7 @@ DocMeta.setdocmeta!(
     AugmentedGPLikelihoods, :DocTestSetup, :(using AugmentedGPLikelihoods); recursive=true
 )
 
-bib = CitationBibliography(joinpath(pkgdir(AugmentedGPLikelihoods), "CITATIONS.bib"))
+bib = CitationBibliography(joinpath(@__DIR__, "references.bib"))
 
 makedocs(;
     modules=[AugmentedGPLikelihoods],
