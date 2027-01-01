@@ -1,0 +1,25 @@
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+  - package-ecosystem: "julia"
+    directories:
+      - "/"
+      - "/docs"
+      - "/test"
+      - "/examples/*"
+    schedule:
+      interval: "weekly"
+    groups:
+      # One PR per dependency, covering every directory that uses it.
+      julia:
+        group-by: dependency-name
+        patterns:
+          - "*"
