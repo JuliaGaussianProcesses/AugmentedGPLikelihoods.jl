@@ -1,7 +1,7 @@
 @doc raw"""
-    init_aux_variables([rng::AbstractRNG], ::Likelihood, n::Int) -> TupleVector
+    init_aux_variables([rng::AbstractRNG], ::Likelihood, n::Int) -> StructArray
 
-Initialize collections of `n` auxiliary variables in  a `TupleVector` to be used
+Initialize collections of `n` auxiliary variables in  a `StructArray` to be used
 in the context of sampling.
 `n` should be the number of data inputs.
 
@@ -22,7 +22,7 @@ See also [`init_aux_variables`](@ref) for sampling.
 init_aux_posterior
 
 @doc raw"""
-    aux_sample!([rng::AbstractRNG], Ω, lik::Likelihood, y, f) -> TupleVector
+    aux_sample!([rng::AbstractRNG], Ω, lik::Likelihood, y, f) -> StructArray
 
 Sample the auxiliary variables `Ω` in-place based on the full-conditional [`aux_full_conditional`](@ref)
 associated with the augmented likelihood:
@@ -36,9 +36,9 @@ for variational inference.
 aux_sample!
 
 @doc raw"""
-    aux_sample([rng::AbstractRNG], lik::Likelihood, y, f) -> TupleVector
+    aux_sample([rng::AbstractRNG], lik::Likelihood, y, f) -> StructArray
 
-Sample and allocate the auxiliary variables `Ω` in a `TupleVector` based
+Sample and allocate the auxiliary variables `Ω` in a `StructArray` based
 on the full-conditional associated with the likelihood.
 
 See [`aux_sample!`](@ref) for an in-place version.

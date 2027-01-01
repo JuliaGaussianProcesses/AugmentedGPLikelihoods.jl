@@ -9,16 +9,16 @@ const AugPoisson = PoissonLikelihood{<:ScaledLogistic}
 logλ(l::AugPoisson) = log(l.invlink.λ)
 
 aux_field(::AugPoisson, Ω::NamedTuple) = values(Ω)
-aux_field(::AugPoisson, Ω::TupleVector) = zip(Ω.ω, Ω.n)
+aux_field(::AugPoisson, Ω::StructArray) = zip(Ω.ω, Ω.n)
 
 function init_aux_variables(rng::AbstractRNG, ::AugPoisson, ndata::Int)
-    return TupleVector((;
+    return StructArray((;
         ω=rand(rng, PolyaGamma(1, 0), ndata), n=rand(rng, Poisson(), ndata)
     ))
 end
 
 function init_aux_posterior(T::DataType, ::AugPoisson, n::Int)
-    return For(TupleVector(; y=zeros(Int, n), c=zeros(T, n), λ=zeros(T, n))) do q
+    return For(StructArray(; y=zeros(Int, n), c=zeros(T, n), λ=zeros(T, n))) do q
         PolyaGammaPoisson(q.y, q.c, q.λ)
     end
 end

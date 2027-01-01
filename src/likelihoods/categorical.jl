@@ -47,10 +47,10 @@ nlatent(l::BijectiveLogisticSoftMaxLikelihood) = length(l.invlink.link.logθ) - 
 nlatent(l::LogisticSoftMaxLikelihood) = length(l.invlink.logθ)
 
 aux_field(::LogisticSoftMaxLikelihoods, Ω::NamedTuple) = values(Ω)
-aux_field(::LogisticSoftMaxLikelihoods, Ω::TupleVector) = zip(Ω.ω, Ω.n)
+aux_field(::LogisticSoftMaxLikelihoods, Ω::StructArray) = zip(Ω.ω, Ω.n)
 
 function init_aux_variables(rng::AbstractRNG, l::LogisticSoftMaxLikelihoods, ndata::Int)
-    return TupleVector(;
+    return StructArray(;
         ω=nestedview(rand(rng, PolyaGamma(1, 0), nlatent(l), ndata)),
         n=nestedview(rand(rng, Poisson(), nlatent(l), ndata)),
     )
@@ -59,7 +59,7 @@ end
 function init_aux_posterior(T::DataType, lik::LogisticSoftMaxLikelihoods, n::Int)
     nl = nlatent(lik) # This needs # https://github.com/JuliaGaussianProcesses/GPLikelihoods.jl/pull/68
     return For(
-        TupleVector(;
+        StructArray(;
             y=nestedview(falses(nl, n)),
             c=nestedview(zeros(T, nl, n)),
             p=nestedview(zeros(T, nl, n)),
@@ -84,11 +84,12 @@ function aux_posterior!(
     qf::AbstractVector{<:AbstractVector{<:Normal}},
 )
     φ = only(qΩ.inds)
-    for (i, φᵢ) in enumerate(φ)
-        φᵢ.c .= sqrt.(second_moment.(qf[i]))
-        φᵢ.y .= y[i]
-        φᵢ.p .=
-            approx_expected_logistic.(-mean.(qf[i]), φᵢ.c) /
+    # Index the columns and not `φ`, whose elements can be copies.
+    for i in eachindex(y, qf)
+        φ.c[i] .= sqrt.(second_moment.(qf[i]))
+        φ.y[i] .= y[i]
+        φ.p[i] .=
+            approx_expected_logistic.(-mean.(qf[i]), φ.c[i]) /
             (_get_const(lik.invlink) + nlatent(lik))
     end
     return qΩ
@@ -101,10 +102,11 @@ function aux_posterior!(
     qf::AbstractVector{<:AbstractVector{<:Normal}},
 )
     φ = only(qΩ.inds)
-    for (i, φᵢ) in enumerate(φ)
-        @. φᵢ.c = sqrt(second_moment(qf[i]))
-        φᵢ.y .= y[i]
-        φᵢ.p .= approx_expected_logistic.(-mean.(qf[i]), φᵢ.c) ./ nlatent(lik)
+    # Index the columns and not `φ`, whose elements can be copies.
+    for i in eachindex(y, qf)
+        φ.c[i] .= sqrt.(second_moment.(qf[i]))
+        φ.y[i] .= y[i]
+        φ.p[i] .= approx_expected_logistic.(-mean.(qf[i]), φ.c[i]) ./ nlatent(lik)
     end
     return qΩ
 end

@@ -10,10 +10,9 @@ using GPLikelihoods: AbstractLikelihood, AbstractLink, BijectiveSimplexLink
 using IrrationalConstants
 using LogExpFunctions
 using MeasureBase: MeasureBase, logdensity_def, marginals
-using MeasureTheory: For
 using Random: AbstractRNG, GLOBAL_RNG
 using SpecialFunctions
-using TupleVectors
+using StructArrays
 
 export nlatent
 
@@ -37,9 +36,9 @@ export BijectiveSimplexLink
 export LaplaceLikelihood, StudentTLikelihood
 
 include("api.jl")
-include("generic.jl")
 include("SpecialDistributions/SpecialDistributions.jl")
 using .SpecialDistributions
+include("generic.jl")
 
 include("likelihoods/bernoulli.jl")
 include("likelihoods/heteroscedasticgaussian.jl")

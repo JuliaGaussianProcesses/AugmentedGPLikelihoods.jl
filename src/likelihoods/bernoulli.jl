@@ -1,11 +1,11 @@
 aux_field(::BernoulliLikelihood{<:LogisticLink}, Ω) = getproperty(Ω, :ω)
 
 function init_aux_variables(rng::AbstractRNG, ::BernoulliLikelihood{<:LogisticLink}, n::Int)
-    return TupleVector(; ω=rand(rng, PolyaGamma(1, 0.0), n))
+    return StructArray(; ω=rand(rng, PolyaGamma(1, 0.0), n))
 end
 
 function init_aux_posterior(T::DataType, ::BernoulliLikelihood{<:LogisticLink}, n::Int)
-    return For(TupleVector(; c=zeros(T, n))) do φ
+    return For(StructArray(; c=zeros(T, n))) do φ
         NTDist(PolyaGamma(1, φ.c))
     end
 end

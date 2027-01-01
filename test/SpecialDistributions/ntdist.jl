@@ -7,11 +7,11 @@
     @test d isa SpecialDistributions.AbstractNTDist
     @test rand(rng, Float64, d) isa NamedTuple
     @test rand(rng, d) isa NamedTuple
-    @test rand(rng, d, n) isa TupleVector
+    @test rand(rng, d, n) isa StructArray
     @test length(rand(rng, d, n)) == 10
     @test dist(d) == q
     @test mean(d) isa NamedTuple
-    @test mean(ds) isa TupleVector
+    @test mean(ds) isa StructArray
 
     x = ntrand(d)
     @test keys(x) == (:ω,)
@@ -24,8 +24,8 @@
     @test ntrand(q) isa NamedTuple
     @test ntmean(q) isa NamedTuple
 
-    @test tvrand(rng, ds) isa TupleVector
-    @test tvmean(ds) isa TupleVector
+    @test tvrand(rng, ds) isa StructArray
+    @test tvmean(ds) isa StructArray
 
     @test kldivergence(d, d) == 0
 end

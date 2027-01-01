@@ -7,10 +7,9 @@ module SpecialDistributions
 using ArraysOfArrays
 using Distributions
 using LogExpFunctions
-using MeasureBase
-using MeasureTheory: For
+using MeasureBase: MeasureBase, AbstractProductMeasure, logdensity_def, marginals
 using Random
-using TupleVectors
+using StructArrays
 using Statistics
 using SpecialFunctions
 using IrrationalConstants: logtwo, twoπ, halfπ, inv2π, fourinvπ, invπ, log2π
@@ -20,11 +19,13 @@ export NegativeMultinomial
 export PolyaGammaPoisson
 export PolyaGammaNegativeMultinomial
 
+export For
 export NTDist, dist
 export ntrand, ntmean
 export tvrand, tvmean
 
 include("ntdist.jl")
+include("for.jl")
 
 @doc raw"""
     ntrand([rng::AbstractRNG,] d) -> NamedTuple
@@ -36,16 +37,16 @@ ntrand
 ntrand(d) = ntrand(Random.GLOBAL_RNG, d)
 
 @doc raw"""
-    tvrand([rng::AbstractRNG,] d::For) -> TupleVector
-    tvrand([rng::AbstractRNG,] d::AbstractVector{<:AbstractNTDist}) -> TupleVector
+    tvrand([rng::AbstractRNG,] d::For) -> StructArray
+    tvrand([rng::AbstractRNG,] d::AbstractVector{<:AbstractNTDist}) -> StructArray
 
-Return a collection of samples as a TupleVector
+Return a collection of samples as a StructArray
 """
 tvrand
 
 tvrand(d) = tvrand(Random.GLOBAL_RNG, d)
 
-tvrand(rng::AbstractRNG, d::For) = TupleVector(rand(rng, d))
+tvrand(rng::AbstractRNG, d::For) = StructArray(rand(rng, d))
 
 @doc raw"""
     ntmean(d::Distribution) -> NamedTuple
@@ -55,10 +56,10 @@ Return the mean as a `NamedTuple`.
 ntmean
 
 @doc raw"""
-    tvmean(d::AbstractVector{<:AbstractNTDist}) -> TupleVector
+    tvmean(d::AbstractVector{<:AbstractNTDist}) -> StructArray
     tvmean(d::For)
 
-Return a collection of mean as a `TupleVector`.
+Return a collection of mean as a `StructArray`.
 """
 tvmean
 

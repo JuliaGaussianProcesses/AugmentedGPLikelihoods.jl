@@ -7,11 +7,10 @@ using Distributions
 using GPLikelihoods: AbstractLikelihood
 using LinearAlgebra
 using MeasureBase: MeasureBase, logdensity_def, marginals
-using MeasureTheory: For
 using SplitApplyCombine: invert
 using Random
 using Test
-using TupleVectors
+using StructArrays
 
 export flatten_params, unflatten_params
 # Test API for augmented likelihood
@@ -68,13 +67,13 @@ function test_auglik(
     # Testing sampling
     @testset "Sampling" begin
         Ω = init_aux_variables(lik, n)
-        @test Ω isa TupleVector
+        @test Ω isa StructArray
         @test first(Ω) isa NamedTuple
         @test length(Ω) == n
         Ω = aux_sample!(rng, Ω, lik, y, ft)
-        @test Ω isa TupleVector
+        @test Ω isa StructArray
         new_Ω = aux_sample(rng, lik, y, ft)
-        @test new_Ω isa TupleVector
+        @test new_Ω isa StructArray
         @test length(Ω) == n
 
         βs = auglik_potential(lik, Ω, y, ft)
@@ -171,12 +170,12 @@ function test_auglik(
         @test all(x -> all(>=(0), x), γs) # Check that the variance is positive
 
         # TODO test that aux_posterior parameters return the minimizing
-        φ = TupleVectors.unwrap(only(aux_posterior(lik, y, qft).inds)) # TupleVector
+        φ = StructArrays.components(only(aux_posterior(lik, y, qft).inds))
         φ_opt = flatten_params(φ, nlatent(lik))
         s = keys(φ)
         n_var = length(s)
         function loss(φ)
-            q = For(qΩ.f, TupleVector(NamedTuple{s}(unflatten_params(φ, nlatent(lik), n))))
+            q = For(qΩ.f, StructArray(NamedTuple{s}(unflatten_params(φ, nlatent(lik), n))))
             return -expected_aug_loglik(lik, q, y, qft)
         end
         ϵ = 1e-2

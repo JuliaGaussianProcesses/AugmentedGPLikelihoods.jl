@@ -5,8 +5,11 @@ end
 function aux_sample!(
     rng::AbstractRNG, Ω, lik::AbstractLikelihood, y::AbstractVector, f::AbstractVector
 )
-    map!(Ω, y, f) do yᵢ, fᵢ
-        ntrand(rng, aux_full_conditional(lik, yᵢ, fᵢ))
+    # Write to each column: `Ω[i] = ωᵢ` fails when a column is an `ArrayOfSimilarArrays`.
+    columns = StructArrays.components(Ω)
+    for (i, yᵢ, fᵢ) in zip(eachindex(Ω), y, f)
+        ωᵢ = ntrand(rng, aux_full_conditional(lik, yᵢ, fᵢ))
+        foreach((column, x) -> column[i] = x, columns, ωᵢ)
     end
     return Ω
 end
@@ -38,7 +41,7 @@ function init_aux_posterior(lik::AbstractLikelihood, n::Int)
 end
 
 function logtilt(
-    lik::AbstractLikelihood, Ω::TupleVector, y::AbstractVector, f::AbstractVector
+    lik::AbstractLikelihood, Ω::StructArray, y::AbstractVector, f::AbstractVector
 )
     return mapreduce(+, aux_field(lik, Ω), y, f) do Ωᵢ, yᵢ, fᵢ
         logtilt(lik, Ωᵢ, yᵢ, fᵢ)

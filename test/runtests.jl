@@ -1,4 +1,5 @@
 using Aqua
+using ArraysOfArrays
 using AugmentedGPLikelihoods
 using AugmentedGPLikelihoods.SpecialDistributions
 using AugmentedGPLikelihoods.TestUtils: TestUtils, test_auglik
@@ -11,7 +12,7 @@ using MeasureBase
 using Random
 using SpecialFunctions
 using Test
-using TupleVectors
+using StructArrays
 
 @testset "AugmentedGPLikelihoods.jl" begin
     include("aqua.jl")

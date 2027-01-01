@@ -2,7 +2,7 @@
 `AbstractNTDist` is an abstract type for a wrapper type around measure(s)
 and distributions(s).
 The main idea is that instead of `rand`, `mean` and other statistical tools
-wrapped objects return `NamedTuple`s or `TupleVector` when having a collection
+wrapped objects return `NamedTuple`s or `StructArray` when having a collection
 of them.
 
 The following API has to be implemented:
@@ -14,8 +14,8 @@ Given `π::AbstractNTDist` and `Π::AbstractVector{<:AbstractNTDist}`
 - `MeasureBase.logdensity_def(π, x::NamedTuple)` -> Real
 - `Distributions.kldivergence(π₀, π₁)` -> Real
 ## Optional
-- `tvrand(rng, Π)` -> TupleVector
-- `tvmean(Π)` -> TupleVector
+- `tvrand(rng, Π)` -> StructArray
+- `tvmean(Π)` -> StructArray
 """
 abstract type AbstractNTDist end
 
@@ -23,7 +23,7 @@ abstract type AbstractNTDist end
 Base.rand(rng::AbstractRNG, ::Type{T}, π::AbstractNTDist) where {T} = ntrand(rng, π)
 Base.rand(rng::AbstractRNG, π::AbstractNTDist) = ntrand(rng, π)
 function Base.rand(rng::AbstractRNG, π::AbstractNTDist, n::Int)
-    return TupleVector([ntrand(rng, π) for i in 1:n])
+    return StructArray([ntrand(rng, π) for i in 1:n])
 end
 
 # Simple wrapper around any measure or distribution object
@@ -55,13 +55,13 @@ function ntrand(rng::AbstractRNG, π::NTDist{Td,S}) where {Td,S}
 end
 
 function tvrand(rng::AbstractRNG, Π::AbstractVector{<:T}) where {S,Td,T<:NTDist{Td,S}}
-    return TupleVector(NamedTuple{(S,)}((rand.(rng, dist.(Π)),)))
+    return StructArray(NamedTuple{(S,)}((rand.(rng, dist.(Π)),)))
 end
 
 ntmean(d) = ntmean(NTDist(d))
 ntmean(π::NTDist{Td,S}) where {Td,S} = NamedTuple{(S,)}((mean(dist(π)),))
 function tvmean(Π::AbstractVector{<:T}) where {S,Td,T<:NTDist{Td,S}}
-    return TupleVector(NamedTuple{(S,)}((mean.(dist.(Π)),)))
+    return StructArray(NamedTuple{(S,)}((mean.(dist.(Π)),)))
 end
 
 Distributions.kldivergence(π₀::NTDist, π₁::NTDist) = kldivergence(dist(π₀), dist(π₁))

@@ -62,11 +62,12 @@ LaplaceLikelihood
 StudentTLikelihood
 ```
 
-## `NamedTuple`/`TupleVector` distribution interface
+## `NamedTuple`/`StructArray` distribution interface
 
 ```@docs
 SpecialDistributions.AbstractNTDist
 SpecialDistributions.NTDist
+SpecialDistributions.For
 SpecialDistributions.ntrand
 SpecialDistributions.ntmean
 SpecialDistributions.tvrand
